@@ -91,6 +91,7 @@ class EventDay:
         self.paused = False
         self.race_on = False                              # a race is running in FPVTrackside (paused or not)
         self._after_race: List[str] = []                  # heats whose lap check waits for the race to end
+        self._held: Dict[str, List[str]] = {"new": [], "changed": []}   # heats reported while paused (_refresh)
         self._retried: set = set()                        # stuck heats labelled again (once per session)
         self.learning: Optional[object] = None            # Future of the learn job
         self.jobs: Dict[str, tuple] = {}                  # key → (kind, heat id, Future, info)
@@ -663,8 +664,16 @@ class EventDay:
         if not r["running"] and self.race_on:
             self.race_on = False
             self._race_over()
+        # The event reports a new or edited heat once. While paused (FPVTrackside's race is on, but its
+        # recording isn't seen yet) it's kept, and handled when the race is over.
+        for k, held in self._held.items():
+            held += [hid for hid in r[k] if hid not in held]
         if self.paused:
             return
+        for k, held in self._held.items():
+            r[k] = [hid for hid in held if hid in self.event.heats]
+        self._held = {"new": [], "changed": []}
+        r["new"] = [hid for hid in r["new"] if hid not in r["changed"]]
         for hid in r["changed"]:                      # a finished heat saved again (a marshal's edit): fril too
             if hid != r["running"]:
                 self._send_heat_laps(hid)
