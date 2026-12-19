@@ -23,16 +23,7 @@ FPVTrackside:
 positions, which need it. Their packages aren't installed, so leave *Analyse* and the
 live video off.
 
-**Install** (Python 3.11 or newer from python.org, "Add to PATH" ticked):
 
-```
-git clone -b windows https://github.com/cozYnut/therealspotter.git
-cd therealspotter
-py -m venv venv
-venv\Scripts\pip install -r requirements.txt
-```
-
-**Run:** `venv\Scripts\python lazy_spotter_v2.py` · **Update:** `git pull`
 
 **Once on the laptop:**
 - **The club:** a club's own folder (pilots, the announcer's lines, seasons, tracks) isn't in
@@ -51,8 +42,8 @@ venv\Scripts\pip install -r requirements.txt
 ## Install
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install torch torchvision          # first: the right build for your machine (Apple MPS is included on macOS)
 pip install -r requirements.txt
 pip install ffmpeg                    # recommended: makes recordings stream in phone browsers
@@ -64,14 +55,14 @@ cache; after that the app works without internet.
 ## Run
 
 ```bash
-source venv/bin/activate
+.venv\Scripts\Activate.ps1
 python lazy_spotter_v2.py
 ```
 
 Or in one line, from the project folder (no need to activate first):
 
 ```bash
-venv/bin/python lazy_spotter_v2.py
+.venv/bin/python lazy_spotter_v2.py
 ```
 
 **The first time**, the app asks for the **data folder**: the folder that holds
